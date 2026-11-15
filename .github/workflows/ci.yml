@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main, pricing-page]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm install --no-audit --no-fund
+      # Fails on any high or critical advisory in what ships to production.
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      # No DATABASE_URL: the site builds with the starter projects from data/projects.ts.
+      - run: npm run build

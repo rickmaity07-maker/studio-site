@@ -14,7 +14,7 @@ type SizeKey = keyof typeof SIZES;
 export function DemoFrame({ project }: { project: Project }) {
   const [size, setSize] = useState<SizeKey>("desktop");
   const [slow, setSlow] = useState(false);
-  const [key, setKey] = useState(0);
+  const [key] = useState(0);
 
   useEffect(() => {
     if (!project.liveUrl) return;

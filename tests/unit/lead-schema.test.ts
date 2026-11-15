@@ -39,6 +39,9 @@ describe("validateLead", () => {
   it.each([
     ["name", "", "Please add your name."],
     ["email", "not-an-email", "That email address doesn't look right."],
+    ["email", "a@example.org, b@example.org", "That email address doesn't look right."],
+    ["email", "x <a@example.org>", "That email address doesn't look right."],
+    ["email", "a@example.org>", "That email address doesn't look right."],
     ["business", "   ", "Please add your business name."],
     ["projectType", "A spaceship", "Choose a project type."],
     ["budget", "Infinite", "Choose a budget."],

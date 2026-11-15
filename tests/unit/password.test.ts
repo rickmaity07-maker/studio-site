@@ -20,3 +20,18 @@ describe("password hashing", () => {
     }
   });
 });
+
+describe("password hardening", () => {
+  it("never accepts a stored hash whose parts are empty or not hex", async () => {
+    // An empty key would decode to a 0-byte buffer that a 0-byte derived key matches.
+    for (const bad of ["scrypt$zz$zz", `scrypt$${"a".repeat(32)}$`, `scrypt$${"a".repeat(32)}$zz`, `scrypt$${"a".repeat(31)}$${"b".repeat(128)}`]) {
+      expect(await verifyPassword("", bad)).toBe(false);
+    }
+  });
+
+  it("refuses passwords longer than 256 characters without hashing them", async () => {
+    const long = "a".repeat(257);
+    const hash = await hashPassword(long);
+    expect(await verifyPassword(long, hash)).toBe(false);
+  });
+});
