@@ -44,7 +44,10 @@ export type Lead = LeadInput & {
   createdAt: string | null;
 };
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// One plain address: no spaces, a single @, and none of the characters that separate or
+// decorate addresses in a mail header (< > , ; : " ( ) [ ] \).
+const ADDRESS_PART = String.raw`[^\s@<>,;:"()[\]\\]+`;
+const EMAIL_RE = new RegExp(`^${ADDRESS_PART}@${ADDRESS_PART}\\.${ADDRESS_PART}$`);
 
 function str(v: unknown, max: number) {
   return typeof v === "string" ? v.trim().slice(0, max) : "";

@@ -96,7 +96,9 @@ export function ownerAlert(lead: LeadInput) {
   return {
     from: fromAddress(),
     to: ownerAddress(),
-    replyTo: `${lead.name} <${lead.email}>`,
+    // An address object, not "Name <email>": nodemailer quotes the name, so text typed into
+    // the form can never turn into extra recipients.
+    replyTo: { name: lead.name, address: lead.email },
     subject: `New request: ${lead.business} (${lead.projectType})`,
     html,
     text
@@ -158,7 +160,7 @@ export function confirmation(lead: LeadInput) {
 
   return {
     from: fromAddress(),
-    to: `${lead.name} <${lead.email}>`,
+    to: { name: lead.name, address: lead.email },
     replyTo: ownerAddress(),
     subject: "Got your request | rira.build",
     html,

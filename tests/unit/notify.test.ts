@@ -33,7 +33,7 @@ describe("owner alert email", () => {
   const mail = () => ownerAlert(lead);
 
   it("replies straight to the person who asked", () => {
-    expect(mail().replyTo).toContain("lena@cafe-hoffmann.de");
+    expect(mail().replyTo).toEqual({ name: lead.name, address: "lena@cafe-hoffmann.de" });
   });
 
   it("names the business and project type in the subject", () => {
@@ -65,8 +65,16 @@ describe("confirmation email", () => {
   const mail = () => confirmation(lead);
 
   it("goes to the visitor and replies to the owner", () => {
-    expect(mail().to).toContain("lena@cafe-hoffmann.de");
+    expect(mail().to).toEqual({ name: lead.name, address: "lena@cafe-hoffmann.de" });
     expect(mail().replyTo).toBe("owner@example.com");
+  });
+
+  it("can't be sent to extra addresses typed into the name field", async () => {
+    const nodemailer = (await import("nodemailer")).default;
+    const transport = nodemailer.createTransport({ jsonTransport: true });
+    const attack = { ...lead, name: "x <victim1@example.org>, victim2@example.org, Bob" };
+    const sent = await transport.sendMail(confirmation(attack));
+    expect(sent.envelope.to).toEqual(["lena@cafe-hoffmann.de"]);
   });
 
   it("greets by first name and lists the next steps", () => {
