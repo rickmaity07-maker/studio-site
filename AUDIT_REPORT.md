@@ -31,9 +31,12 @@
 - Uploads: admin only, PNG/JPG/WebP/AVIF, at most 4 MB; images are served with `nosniff`.
 - Security headers on every page: CSP, HSTS with preload, `X-Frame-Options: DENY`, nosniff, Referrer-Policy, Permissions-Policy, COOP. The live site sends them.
 
-## Not run, and why
+## Browser suite (Playwright), 2026-11-15
 
-- **Playwright suite (`npm run test:e2e`).** It writes test data (leads, projects) to the database in `.env.local`, which is the live Neon database. Run it only against a Neon test branch.
+Run against a throwaway local Postgres (PGlite socket server) instead of Neon, with email off: **73/73 pass**.
+
+- Two tests were out of date, not the site: the header nav now reads Work / Sectors / Features / Pricing ("Process" moved to the footer), and the Process section plays its stages on scroll with the full list kept for screen readers. Both tests now check the current design.
+- To repeat it locally: `npx pglite-server --db=memory:// --port=5544 --max-connections=20`, then set `TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5544/studio_site_test?sslmode=disable&connection_limit=5&pgbouncer=true` and `TEST_DATABASE_URL_UNPOOLED` to the same URL without `&pgbouncer=true`. PGlite shares one backend, so the app connection must not use prepared statements.
 
 ## Known remaining items (by choice)
 
@@ -41,6 +44,6 @@
 - scrypt uses Node's default cost (N=16384), below OWASP's current advice (N=2^17). Since there's only one admin account and logins are rate-limited, it's acceptable; raising it needs a new hash format with a rehash on login, as Bar-05 does.
 - `clientIp` trusts the first `x-forwarded-for` value. On Vercel that's safe, because Vercel sets the header; on another host it could be spoofed.
 
-## Action needed
+## Status
 
-Commit these changes and merge them into `main` (Vercel deploys from `main`).
+Committed, merged into `main` and live (rickbuild.vercel.app). Nothing left to do.

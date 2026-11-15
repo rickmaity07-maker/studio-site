@@ -56,8 +56,12 @@ test.describe("home page", () => {
   test("process shows the four stages and the closing call to action", async ({ page }) => {
     await page.goto("/");
     const process = page.locator("#process");
-    for (const stage of ["Discover", "Design", "Build", "Launch"]) {
-      await expect(process.getByRole("heading", { name: stage })).toBeVisible();
+    await expect(process.getByRole("heading", { name: "Four stages, no surprises." })).toBeVisible();
+    // The stages play one at a time on scroll; the full list is there for screen readers.
+    const stages = process.getByRole("listitem");
+    await expect(stages).toHaveCount(4);
+    for (const [i, stage] of ["Discover", "Design", "Build", "Launch"].entries()) {
+      await expect(stages.nth(i)).toContainText(`Stage ${i + 1} of 4: ${stage}.`);
     }
     await expect(page.getByRole("heading", { name: "Have a business that needs a site?" })).toBeVisible();
   });
@@ -68,8 +72,11 @@ test.describe("navigation", () => {
     await page.goto("/work");
     const nav = page.getByRole("banner");
     await expect(nav.getByRole("link", { name: "Work" })).toHaveClass(/text-text/);
+    await expect(nav.getByRole("link", { name: "Sectors" })).toHaveAttribute("href", "/for");
+    await expect(nav.getByRole("link", { name: "Features" })).toHaveAttribute("href", "/features");
     await expect(nav.getByRole("link", { name: "Pricing" })).toHaveAttribute("href", "/pricing");
-    await nav.getByRole("link", { name: "Process" }).click();
+    // Process lives in the footer since the nav made room for Sectors and Features.
+    await page.getByRole("contentinfo").getByRole("link", { name: "Process" }).click();
     await expect(page).toHaveURL(/\/#process$/);
     await expect(page.locator("#process")).toBeInViewport();
   });
